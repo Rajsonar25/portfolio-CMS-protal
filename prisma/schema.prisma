@@ -1,0 +1,167 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  portfolio Portfolio?
+}
+
+model Portfolio {
+  id            String         @id @default(uuid())
+  userId        String         @unique
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  username      String         @unique
+  theme         String         @default("modern")
+  published     Boolean        @default(false)
+  visibility    String         @default("public") // "public" | "private"
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  
+  personal      Personal?
+  socialLinks   SocialLinks?
+  education     Education[]
+  experience    Experience[]
+  projects      Project[]
+  skills        Skill[]
+  certificates  Certificate[]
+  achievements  Achievement[]
+  themeSettings ThemeSettings?
+  seoSettings   SEOSettings?
+}
+
+model Personal {
+  id           String    @id @default(uuid())
+  portfolioId  String    @unique
+  portfolio    Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  name         String    @default("")
+  title        String    @default("")
+  bio          String    @default("")
+  about        String    @default("")
+  email        String    @default("")
+  phone        String    @default("")
+  location     String    @default("")
+  profileImage String    @default("")
+  bannerImage  String    @default("")
+  resume       String    @default("")
+  availability String    @default("available") // "available" | "busy" | "looking"
+}
+
+model SocialLinks {
+  id           String    @id @default(uuid())
+  portfolioId  String    @unique
+  portfolio    Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  github       String    @default("")
+  linkedin     String    @default("")
+  twitter      String    @default("")
+  instagram    String    @default("")
+  youtube      String    @default("")
+  leetcode     String    @default("")
+  codechef     String    @default("")
+  codeforces   String    @default("")
+  medium       String    @default("")
+  portfolioUrl String    @default("")
+}
+
+model Education {
+  id          String    @id @default(uuid())
+  portfolioId String
+  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  college     String
+  degree      String
+  branch      String
+  cgpa        String    @default("")
+  startDate   String
+  endDate     String    @default("")
+  description String    @default("")
+}
+
+model Experience {
+  id             String    @id @default(uuid())
+  portfolioId    String
+  portfolio      Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  company        String
+  role           String
+  employmentType String    @default("full-time") // "full-time" | "part-time" | "contract" | "internship"
+  description    String    @default("")
+  startDate      String
+  endDate        String    @default("")
+  logo           String    @default("")
+}
+
+model Project {
+  id           String    @id @default(uuid())
+  portfolioId  String
+  portfolio    Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  title        String
+  description  String
+  github       String    @default("")
+  liveDemo     String    @default("")
+  images       String[]  @default([])
+  technologies String[]  @default([])
+  category     String    @default("")
+  featured     Boolean   @default(false)
+}
+
+model Skill {
+  id          String    @id @default(uuid())
+  portfolioId String
+  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  category    String    // "programming", "frameworks", "tools", etc.
+  name        String
+  level       Int       @default(80) // Proficiency percentage (0-100)
+}
+
+model Certificate {
+  id               String    @id @default(uuid())
+  portfolioId      String
+  portfolio        Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  title            String
+  issuer           String
+  credential       String    @default("")
+  image            String    @default("")
+  verificationLink String    @default("")
+}
+
+model Achievement {
+  id           String    @id @default(uuid())
+  portfolioId  String
+  portfolio    Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  title        String
+  description  String
+  organization String    @default("")
+  date         String    @default("")
+}
+
+model ThemeSettings {
+  id             String    @id @default(uuid())
+  portfolioId    String    @unique
+  portfolio      Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  themeName      String    @default("modern") // "dark" | "light" | "glass" | "gradient" | "minimal" | "modern" | "cyberpunk" | "neon" | "professional"
+  primaryColor   String    @default("#3b82f6")
+  secondaryColor String    @default("#10b981")
+  font           String    @default("Inter")
+  radius         String    @default("0.5rem")
+  animations     Boolean   @default(true)
+}
+
+model SEOSettings {
+  id          String    @id @default(uuid())
+  portfolioId String    @unique
+  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  title       String    @default("")
+  description String    @default("")
+  keywords    String    @default("")
+  ogImage     String    @default("")
+  slug        String    @default("")
+  visibility  Boolean   @default(true)
+}
